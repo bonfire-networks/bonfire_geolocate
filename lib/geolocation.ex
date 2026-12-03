@@ -110,7 +110,9 @@ defmodule Bonfire.Geolocate.Geolocation do
   end
 
   @behaviour Bonfire.Common.SchemaModule
+  @impl true
   def context_module, do: Bonfire.Geolocate.Geolocations
+  @impl true
   def query_module, do: Bonfire.Geolocate.Queries
 
   def follow_filters, do: []

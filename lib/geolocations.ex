@@ -345,23 +345,31 @@ defmodule Bonfire.Geolocate.Geolocations do
   end
 
   def ap_publish_activity(subject, activity_name, thing) do
-    ValueFlows.Util.Federation.ap_publish_activity(
-      subject,
-      activity_name,
-      :spatial_thing,
-      thing,
-      2,
-      []
-    )
+    if federation = maybe_module(ValueFlows.Util.Federation) do
+      federation.ap_publish_activity(
+        subject,
+        activity_name,
+        :spatial_thing,
+        thing,
+        2,
+        []
+      )
+    else
+      {:error, :not_found}
+    end
   end
 
   def ap_receive_activity(creator, activity, %{data: %{"type" => "Geolocation"}} = object) do
-    ValueFlows.Util.Federation.ap_receive_activity(
-      creator,
-      activity,
-      object,
-      &create/2
-    )
+    if federation = maybe_module(ValueFlows.Util.Federation) do
+      federation.ap_receive_activity(
+        creator,
+        activity,
+        object,
+        &create/2
+      )
+    else
+      {:error, :not_found}
+    end
   end
 
   def ap_receive_activity(creator, activity, %{data: data} = object) do
