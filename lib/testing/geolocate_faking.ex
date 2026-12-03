@@ -22,7 +22,6 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) == :disabled or
   end
 else
   defmodule Bonfire.Geolocate.Test.Faking do
-    import Bonfire.Common.Extend
     @moduledoc false
 
     # import Grumble

@@ -234,7 +234,7 @@ defmodule Bonfire.Geolocate.MapLive do
 
   def do_handle_event(
         "current_location",
-        polygon,
+        _polygon,
         socket,
         to_view
       ) do

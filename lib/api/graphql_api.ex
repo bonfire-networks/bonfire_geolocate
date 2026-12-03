@@ -3,7 +3,6 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
      Code.ensure_loaded?(Absinthe.Schema.Notation) do
   defmodule Bonfire.Geolocate.GraphQL do
     use Absinthe.Schema.Notation
-    import Untangle
 
     import Bonfire.Common.Config, only: [repo: 0]
     import Bonfire.Common.Utils
