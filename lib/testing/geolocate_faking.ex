@@ -26,7 +26,7 @@ else
 
     # import Grumble
     # `import` needs the module at compile time and a remote call doesn't
-    defp field(name, set \\ []), do: Grumble.field(name, set)
+    defp field(name, set), do: Grumble.field(name, set)
     defp list_type(name, set \\ []), do: Grumble.list_type(name, set)
     defp type!(name, set \\ []), do: Grumble.type!(name, set)
     defp var(name), do: Grumble.var(name)

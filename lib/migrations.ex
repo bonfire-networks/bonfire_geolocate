@@ -6,7 +6,7 @@ defmodule Bonfire.Geolocate.Migrations do
   import Needle.Migration
   use Needle.Migration.Indexable
 
-  @user Application.compile_env!(:bonfire, :user_schema)
+  # @user Application.compile_env!(:bonfire, :user_schema)
   # def users_table(), do: @user.__schema__(:source)
   @table Bonfire.Geolocate.Geolocation.__schema__(:source)
 

@@ -187,11 +187,13 @@ defmodule Bonfire.Geolocate.MapLive do
     )
   end
 
+  def do_handle_event(event, params, socket, to_view \\ false)
+
   def do_handle_event(
         "map_marker_click",
         %{"id" => id} = _params,
         socket,
-        to_view \\ false
+        to_view
       ) do
     debug(id, "clicked")
 

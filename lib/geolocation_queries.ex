@@ -284,13 +284,14 @@ defmodule Bonfire.Geolocate.Queries do
     )
   end
 
-  defp page(q, %{after: cursor, limit: limit}, desc: :followers) do
-    filter(q, cursor: [followers: {:lte, cursor}], limit: limit + 2)
-  end
-
-  defp page(q, %{before: cursor, limit: limit}, desc: :followers) do
-    filter(q, cursor: [followers: {:gte, cursor}], limit: limit + 2)
-  end
-
-  defp page(q, %{limit: limit}, _), do: filter(q, limit: limit + 1)
+  # TODO: unused, its only caller is the commented-out `{:page, [desc: [followers: page_opts]]}` filter above (marked FIXME)
+  # defp page(q, %{after: cursor, limit: limit}, desc: :followers) do
+  #   filter(q, cursor: [followers: {:lte, cursor}], limit: limit + 2)
+  # end
+  #
+  # defp page(q, %{before: cursor, limit: limit}, desc: :followers) do
+  #   filter(q, cursor: [followers: {:gte, cursor}], limit: limit + 2)
+  # end
+  #
+  # defp page(q, %{limit: limit}, _), do: filter(q, limit: limit + 1)
 end

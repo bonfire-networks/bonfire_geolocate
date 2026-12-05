@@ -120,7 +120,7 @@ defmodule Bonfire.Geolocate.Geolocations do
     create(creator, nil, attrs)
   end
 
-  defp insert_geolocation(creator, attrs, opts \\ []) do
+  defp insert_geolocation(creator, attrs, opts) do
     # TODO: should the mappable_address field be unique?
     cs = Geolocation.create_changeset(creator, attrs, opts)
     with {:ok, item} <- repo().insert(cs), do: {:ok, item}
