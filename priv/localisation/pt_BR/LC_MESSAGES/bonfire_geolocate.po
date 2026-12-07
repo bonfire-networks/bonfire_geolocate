@@ -1,0 +1,391 @@
+#  This file is a PO Template file.
+# 
+#  "msgid"s here are often extracted from source code.
+#  Add new messages manually only if they're dynamic
+#  messages that can't be statically extracted.
+# 
+#  Run "mix gettext.extract" to bring this file up to
+#  date. Leave "msgstr"s empty as changing them here has no
+#  effect: edit them in PO (.po) files instead.
+# 
+# Translators:
+# Diego Kehrle, 2026
+# 
+msgid ""
+msgstr ""
+"Last-Translator: Diego Kehrle, 2026\n"
+"Language-Team: Portuguese (Brazil) (https://app.transifex.com/bonfire/teams/138385/pt_BR/)\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:98
+#, elixir-autogen, elixir-format
+msgid "Astronomical data"
+msgstr "Dados astronômicos"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:133
+#, elixir-autogen, elixir-format
+msgid "Could not load forecast for %{location}"
+msgstr "Não foi possível carregar a previsão para %{location}"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/settings/pirate_weather_setting_live.ex:7
+#: lib/web/components/settings/pirate_weather_setting_live.ex:7
+#, elixir-autogen, elixir-format
+msgid ""
+"Enter your API key from pirateweather.net for the weather forecast widget"
+msgstr ""
+"Digite sua chave de API do pirateweather.net para o widget de previsão do "
+"tempo"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:66
+#, elixir-autogen, elixir-format
+msgid "Extreme"
+msgstr "Extremo"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:193
+#, elixir-autogen, elixir-format
+msgid "First Quarter"
+msgstr "Primeiro trimestre"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:195
+#, elixir-autogen, elixir-format
+msgid "Full Moon"
+msgstr "Lua cheia"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:64
+#, elixir-autogen, elixir-format
+msgid "High"
+msgstr "Alta"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:73
+#, elixir-autogen, elixir-format
+msgid "Humidity"
+msgstr "Umidade"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/widgets/widget_forecast_live.ex:35
+#: lib/web/components/widgets/widget_forecast_live.ex:35
+#, elixir-autogen, elixir-format
+msgid "Imperial (miles, fahrenheit, etc)"
+msgstr "Imperial (milhas, fahrenheit, etc.)"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:197
+#, elixir-autogen, elixir-format
+msgid "Last Quarter"
+msgstr "Último trimestre"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/settings/location_setting_live.ex:4
+#, elixir-autogen, elixir-format
+msgid "Location"
+msgstr "Localização"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:62
+#, elixir-autogen, elixir-format
+msgid "Low"
+msgstr "Baixa"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/widgets/widget_forecast_live.ex:31
+#, elixir-autogen, elixir-format
+msgid "Measurement Units"
+msgstr "Unidades de medição"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/widgets/widget_forecast_live.ex:34
+#: lib/web/components/widgets/widget_forecast_live.ex:34
+#, elixir-autogen, elixir-format
+msgid "Metric (meters, celsius, etc)"
+msgstr "Métrico (metros, celsius, etc.)"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:63
+#, elixir-autogen, elixir-format
+msgid "Moderate"
+msgstr "Moderado"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:191
+#, elixir-autogen, elixir-format
+msgid "New Moon"
+msgstr "Lua Nova"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/settings/pirate_weather_setting_live.ex:4
+#, elixir-autogen, elixir-format
+msgid "Pirate Weather API Key"
+msgstr "Chave da API do Pirate Weather"
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/pages/generic_map_live.ex:7 lib/web/pages/generic_map_live.ex:7
+#, elixir-autogen, elixir-format
+msgid "Record locations, make and display maps."
+msgstr "Registre locais, crie e exiba mapas."
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/widgets/widget_forecast_live.ex:38
+#: lib/web/components/widgets/widget_forecast_live.ex:38
+#, elixir-autogen, elixir-format
+msgid "Select units to use for distance, temperature, etc."
+msgstr ""
+"Selecione as unidades a serem usadas para distância, temperatura, etc."
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/settings/location_setting_live.ex:7
+#: lib/web/components/settings/location_setting_live.ex:7
+#, elixir-autogen, elixir-format
+msgid "Set your location to display weather on your dashboard."
+msgstr "Defina sua localização para exibir o clima em seu painel."
+
+#: lib/web/components/widgets/widget_forecast_live.sface:40
+#, elixir-autogen, elixir-format
+msgid "Temperature %{temp} degrees"
+msgstr "Temperatura %{temp} graus"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:82
+#, elixir-autogen, elixir-format
+msgid "UV Index"
+msgstr "Índice UV"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:65
+#, elixir-autogen, elixir-format
+msgid "Very High"
+msgstr "Muito alta"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:198
+#, elixir-autogen, elixir-format
+msgid "Waning Crescent"
+msgstr " Lua Minguante"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:196
+#, elixir-autogen, elixir-format
+msgid "Waning Gibbous"
+msgstr "Lua Minguante (entre cheia e quarto minguante)"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:192
+#, elixir-autogen, elixir-format
+msgid "Waxing Crescent"
+msgstr "Lua Crescente"
+
+#: lib/web/components/widgets/widget_forecast_live.ex:194
+#, elixir-autogen, elixir-format
+msgid "Waxing Gibbous"
+msgstr "Lua Crescente (entre quarto crescente e cheia)"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:127
+#, elixir-autogen, elixir-format
+msgid "Weather"
+msgstr "Clima"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:27
+#, elixir-autogen, elixir-format
+msgid "Weather conditions for %{location}"
+msgstr "Condições meteorológicas para %{location}"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:55
+#, elixir-autogen, elixir-format
+msgid "Weather details"
+msgstr "Detalhes do clima"
+
+#: lib/web/components/widgets/widget_forecast_live.sface:59
+#, elixir-autogen, elixir-format
+msgid "Wind"
+msgstr "Vento"
+
+#: lib/localise.ex:10 lib/localise.ex:10
+#, elixir-autogen, elixir-format
+msgctxt "object"
+msgid "Delete this geolocation"
+msgstr "Excluir esta geolocalização"
+
+#: lib/localise.ex:10 lib/localise.ex:10
+#, elixir-autogen, elixir-format
+msgctxt "object"
+msgid "geolocation"
+msgstr "geolocalização"
+
+#. URLs: https://campground.bonfire.cafe/feed/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:102
+#, elixir-autogen, elixir-format
+msgid "Also show online events and anything with no place specified"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.ex:56
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:90
+#, elixir-autogen, elixir-format
+msgid "Anywhere"
+msgstr "Em qualquer lugar"
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:30
+#, elixir-autogen, elixir-format
+msgid "Couldn't get your location. Check that this site may use it."
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:65
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:66
+#, elixir-autogen, elixir-format
+msgid "Detect location"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/settings/map_style_setting_live.ex:11
+#: lib/web/components/settings/map_style_setting_live.ex:11
+#, elixir-autogen, elixir-format
+msgid ""
+"How maps look (when the instance uses a server of map styles, eg. "
+"OpenFreeMap)."
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/pages/generic_map_live.ex:4
+#, elixir-autogen, elixir-format
+msgid "Location & weather"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/settings/instance/flags
+#. https://campground.bonfire.cafe/settings/user/flags
+#. https://campground.bonfire.cafe/settings/instance
+#. https://campground.bonfire.cafe/settings
+#: lib/web/components/settings/map_style_setting_live.ex:5
+#, elixir-autogen, elixir-format
+msgid "Map style"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/map
+#: lib/web/components/map_live.sface:11
+#, elixir-autogen, elixir-format
+msgid "Maps are not set up on this instance"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:9
+#, elixir-autogen, elixir-format
+msgid "Nearby"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:39
+#, elixir-autogen, elixir-format
+msgid "Place"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/feed/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:88
+#, elixir-autogen, elixir-format
+msgid "Radius"
+msgstr "Raio"
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:56
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:57
+#, elixir-autogen, elixir-format
+msgid "Search here"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/map
+#: lib/web/components/map_live.sface:5
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr "Fazer login"
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:31
+#, elixir-autogen, elixir-format
+msgid "This browser can't share its location."
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:46
+#, elixir-autogen, elixir-format
+msgid "Type a place or detect your location"
+msgstr ""
+
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:23
+#, elixir-autogen, elixir-format
+msgid "Using the location on your profile."
+msgstr ""
+
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:76
+#, elixir-autogen, elixir-format
+msgid "We couldn't find that place."
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/events/past
+#. https://campground.bonfire.cafe/feed/my
+#. https://campground.bonfire.cafe/feed https://campground.bonfire.cafe/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:18
+#, elixir-autogen, elixir-format
+msgid ""
+"Where it is. Things with a place within this distance, plus online ones with"
+" no place, unless you turn that off."
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/feed/events
+#: lib/web/components/feed_filters/feed_filter_nearby_live.ex:52
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:96
+#, elixir-autogen, elixir-format
+msgid "Within %{km} km"
+msgstr ""
+
+#: lib/web/components/feed_filters/feed_filter_nearby_live.ex:51
+#: lib/web/components/feed_filters/feed_filter_nearby_live.sface:94
+#, elixir-autogen, elixir-format
+msgid "Within %{mi} mi"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/map
+#: lib/web/components/map_live.sface:6
+#, elixir-autogen, elixir-format
+msgid "to see the map"
+msgstr ""
