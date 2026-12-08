@@ -177,6 +177,31 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       end
     end
 
+    ## `Decimal` in the API, floats in storage
+
+    def lat_edge(%{lat: value}, _, _info), do: {:ok, float_to_decimal(value)}
+    def lat_edge(_, _, _info), do: {:ok, nil}
+
+    def long_edge(%{long: value}, _, _info), do: {:ok, float_to_decimal(value)}
+    def long_edge(_, _, _info), do: {:ok, nil}
+
+    def alt_edge(%{alt: value}, _, _info), do: {:ok, float_to_decimal(value)}
+    def alt_edge(_, _, _info), do: {:ok, nil}
+
+    # `Decimal.from_float/1` gives the shortest form that reads back as the same float (51.5074, not its binary expansion)
+    defp float_to_decimal(value) when is_float(value), do: Decimal.from_float(value)
+    defp float_to_decimal(value) when is_integer(value), do: Decimal.new(value)
+    defp float_to_decimal(value), do: value
+
+    defp decimals_to_floats(attrs) when is_map(attrs) do
+      Enum.reduce([:lat, :long, :alt], attrs, fn key, acc ->
+        case acc do
+          %{^key => %Decimal{} = value} -> Map.put(acc, key, Decimal.to_float(value))
+          _ -> acc
+        end
+      end)
+    end
+
     def last_activity_edge(_, _, _info) do
       {:ok, DateTime.utc_now()}
     end
@@ -221,7 +246,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
         with {:ok, user} <- GraphQL.current_user_or_not_logged_in(info),
              {:ok, context} <-
                Bonfire.Common.Needles.get(context_id, current_user: user),
-             attrs = Map.merge(attrs, %{is_public: true}),
+             attrs = Map.merge(decimals_to_floats(attrs), %{is_public: true}),
              {:ok, g} <- Geolocations.create(user, context, attrs) do
           {:ok, %{spatial_thing: g}}
         end
@@ -232,7 +257,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       #
       repo().transact_with(fn ->
         with {:ok, user} <- GraphQL.current_user_or_not_logged_in(info),
-             attrs = Map.merge(attrs, %{is_public: true}),
+             attrs = Map.merge(decimals_to_floats(attrs), %{is_public: true}),
              {:ok, g} <- Geolocations.create(user, attrs) do
           {:ok, %{spatial_thing: g}}
         end
@@ -244,7 +269,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
         with {:ok, user} <- GraphQL.current_user_or_not_logged_in(info),
              {:ok, geolocation} <- geolocation(%{id: id}, info),
              :ok <- ensure_update_allowed(user, geolocation),
-             {:ok, geo} <- Geolocations.update(user, geolocation, changes) do
+             {:ok, geo} <- Geolocations.update(user, geolocation, decimals_to_floats(changes)) do
           {:ok, %{spatial_thing: geo}}
         end
       end)

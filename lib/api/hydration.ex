@@ -4,6 +4,10 @@ defmodule Bonfire.Geolocate.GraphQL.Hydration do
   def hydrate() do
     %{
       spatial_thing: %{
+        # stored as floats (and PostGIS), exposed as `Decimal` as in the VF spec
+        lat: [resolve: &Bonfire.Geolocate.GraphQL.lat_edge/3],
+        long: [resolve: &Bonfire.Geolocate.GraphQL.long_edge/3],
+        alt: [resolve: &Bonfire.Geolocate.GraphQL.alt_edge/3],
         # FIXME:
         canonical_url: [
           resolve: &Bonfire.API.GraphQL.CommonResolver.canonical_url_edge/3

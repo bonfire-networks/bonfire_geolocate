@@ -25,13 +25,13 @@ type SpatialThing {
 	mappableAddress: String
 
 	"Latitude."
-	lat: Float
+	lat: Decimal
 
 	"Longitude."
-	long: Float
+	long: Decimal
 
 	"Altitude."
-	alt: Float
+	alt: Decimal
 
 	"A textual description or comment."
 	note: String
@@ -61,13 +61,13 @@ input SpatialThingCreateParams {
 	mappableAddress: String
 
 	"Latitude."
-	lat: Float
+	lat: Decimal
 
 	"Longitude."
-	long: Float
+	long: Decimal
 
 	"Altitude."
-	alt: Float
+	alt: Decimal
 
 	"A textual description or comment."
 	note: String
@@ -83,13 +83,13 @@ input SpatialThingUpdateParams {
 	mappableAddress: String
 
 	"Latitude."
-	lat: Float
+	lat: Decimal
 
 	"Longitude."
-	long: Float
+	long: Decimal
 
 	"Altitude."
-	alt: Float
+	alt: Decimal
 
 	"A textual description or comment."
 	note: String
@@ -132,8 +132,8 @@ input GeolocationDistance {
 }
 
 input GeolocationPoint {
-	lat: Float
-	long: Float
+	lat: Decimal
+	long: Decimal
 }
 
 input GeolocationFilters {

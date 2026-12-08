@@ -45,10 +45,14 @@ else
         id: &assert_ulid/1,
         name: &assert_binary/1,
         note: assert_optional(&assert_binary/1),
-        lat: assert_optional(&assert_float/1),
-        long: assert_optional(&assert_float/1)
+        lat: assert_optional(&assert_coordinate/1),
+        long: assert_optional(&assert_coordinate/1)
       )
     end
+
+    # a float in storage (a struct), a `Decimal` string in an API response
+    defp assert_coordinate(val) when is_float(val), do: assert_float(val)
+    defp assert_coordinate(val), do: assert_binary(val)
 
     ## graphql queries
 
