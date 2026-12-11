@@ -8,6 +8,7 @@ defmodule Bonfire.Geolocate.GraphQL.Hydration do
         lat: [resolve: &Bonfire.Geolocate.GraphQL.lat_edge/3],
         long: [resolve: &Bonfire.Geolocate.GraphQL.long_edge/3],
         alt: [resolve: &Bonfire.Geolocate.GraphQL.alt_edge/3],
+        has_detailed_geometry: [resolve: &Bonfire.Geolocate.GraphQL.has_detailed_geometry_edge/3],
         # FIXME:
         canonical_url: [
           resolve: &Bonfire.API.GraphQL.CommonResolver.canonical_url_edge/3

@@ -188,6 +188,12 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
     def alt_edge(%{alt: value}, _, _info), do: {:ok, float_to_decimal(value)}
     def alt_edge(_, _, _info), do: {:ok, nil}
 
+    # the `geom` column as GeoJSON, in a list of one
+    def has_detailed_geometry_edge(%{geom: %{__struct__: _} = geom}, _, _info),
+      do: {:ok, [Geo.JSON.encode!(geom)]}
+
+    def has_detailed_geometry_edge(_, _, _info), do: {:ok, []}
+
     # `Decimal.from_float/1` gives the shortest form that reads back as the same float (51.5074, not its binary expansion)
     defp float_to_decimal(value) when is_float(value), do: Decimal.from_float(value)
     defp float_to_decimal(value) when is_integer(value), do: Decimal.new(value)

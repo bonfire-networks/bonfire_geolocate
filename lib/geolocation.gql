@@ -36,7 +36,8 @@ type SpatialThing {
 	"A textual description or comment."
 	note: String
 
-	geom: JSON
+	"The detailed geometry (GeoJSON), as a list of one, empty when there is none."
+	hasDetailedGeometry: [JSON!]
 
 	##############################################################################
 	# inverse relationships and queries - FIXME

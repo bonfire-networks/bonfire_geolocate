@@ -57,12 +57,13 @@ else
     ## graphql queries
 
     def geolocation_query_fields(extra \\ []) do
-      extra ++ ~w(id name mappable_address lat long alt note geom)a
+      extra ++ ~w(id name mappable_address lat long alt note has_detailed_geometry)a
     end
 
     def geolocation_mutation_fields(extra \\ []) do
       [
-        spatial_thing: extra ++ ~w(id name mappable_address lat long alt note geom)a
+        spatial_thing:
+          extra ++ ~w(id name mappable_address lat long alt note has_detailed_geometry)a
       ]
     end
 

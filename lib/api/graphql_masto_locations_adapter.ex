@@ -22,8 +22,13 @@ defmodule Bonfire.Geolocate.API.GraphQLMasto.LocationsAdapter do
   # lat
   # long
   # alt
-  geom
+  geom: hasDetailedGeometry
   "
+
+  # the public JSON keeps a single `geom` object
+  defp unwrap_geom(%{geom: [geom | _]} = loc), do: %{loc | geom: geom}
+  defp unwrap_geom(%{geom: []} = loc), do: %{loc | geom: nil}
+  defp unwrap_geom(loc), do: loc
 
   @doc """
   List locations for Mastodon API.
@@ -40,7 +45,7 @@ defmodule Bonfire.Geolocate.API.GraphQLMasto.LocationsAdapter do
 
     case graphql(conn, :list_locations, %{"limit" => limit}) do
       %{data: %{spatialThings: locs}} when is_list(locs) ->
-        locs
+        Enum.map(locs, &unwrap_geom/1)
 
       other ->
         err(other, "Unexpected response")
@@ -61,7 +66,7 @@ defmodule Bonfire.Geolocate.API.GraphQLMasto.LocationsAdapter do
   def get_location(id, conn) do
     case graphql(conn, :get_location, %{"id" => id}) do
       %{data: %{spatialThing: loc}} when is_map(loc) ->
-        loc
+        unwrap_geom(loc)
 
       other ->
         err(other, "Unexpected response")
