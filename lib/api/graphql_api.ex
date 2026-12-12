@@ -13,13 +13,16 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
     # ResolvePages,
     alias Bonfire.API.GraphQL.ResolveField
     alias Bonfire.API.GraphQL.ResolveFields
-    alias Bonfire.API.GraphQL.ResolveRootPage
-    alias Bonfire.API.GraphQL.FetchPage
+
+    # TODO: unused since the `spatialThingsPages` field was replaced by the `spatialThings` connection
+    # alias Bonfire.API.GraphQL.ResolveRootPage
+    # alias Bonfire.API.GraphQL.FetchPage
     alias Bonfire.API.GraphQL.FetchFields
     # FetchPages,
     # CommonResolver,
     alias Bonfire.API.GraphQL.Fields
-    alias Bonfire.API.GraphQL.Page
+    # TODO: unused, its only user is the commented-out `page/5`
+    # alias Bonfire.API.GraphQL.Page
 
     # alias CommonsPub.Resources.Resource
     # alias Bonfire.Common.Enums
@@ -43,71 +46,60 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       {:ok, Fields.new(fields, group_fn)}
     end
 
-    @doc """
-    Retrieves an Page of geolocations according to various filters
-
-    Used by:
-    * GraphQL resolver single-parent resolution
-    """
-    def page(
-          cursor_fn,
-          page_opts,
-          base_filters \\ [],
-          data_filters \\ [],
-          count_filters \\ []
-        )
-
-    def page(
-          cursor_fn,
-          %{} = page_opts,
-          base_filters,
-          data_filters,
-          count_filters
-        ) do
-      base_q = Queries.query(Geolocation, base_filters)
-      data_q = Queries.filter(base_q, data_filters)
-      count_q = Queries.filter(base_q, count_filters)
-
-      with {:ok, [data, counts]} <-
-             repo().transact_many(all: data_q, count: count_q) do
-        {:ok, Page.new(data, counts, cursor_fn, page_opts)}
-      end
-    end
-
-    @doc """
-    Retrieves an Pages of geolocations according to various filters
-
-    Used by:
-    * GraphQL resolver bulk resolution
-    """
-    def pages(
-          cursor_fn,
-          group_fn,
-          page_opts,
-          base_filters \\ [],
-          data_filters \\ [],
-          count_filters \\ []
-        )
-
-    def pages(
-          cursor_fn,
-          group_fn,
-          page_opts,
-          base_filters,
-          data_filters,
-          count_filters
-        ) do
-      Bonfire.API.GraphQL.Pagination.pages(
-        Queries,
-        Geolocation,
-        cursor_fn,
-        group_fn,
-        page_opts,
-        base_filters,
-        data_filters,
-        count_filters
-      )
-    end
+    # TODO: unused, no caller since the `spatialThingsPages` field was replaced by the `spatialThings` connection
+    # def page(
+    #       cursor_fn,
+    #       page_opts,
+    #       base_filters \\ [],
+    #       data_filters \\ [],
+    #       count_filters \\ []
+    #     )
+    #
+    # def page(
+    #       cursor_fn,
+    #       %{} = page_opts,
+    #       base_filters,
+    #       data_filters,
+    #       count_filters
+    #     ) do
+    #   base_q = Queries.query(Geolocation, base_filters)
+    #   data_q = Queries.filter(base_q, data_filters)
+    #   count_q = Queries.filter(base_q, count_filters)
+    #
+    #   with {:ok, [data, counts]} <-
+    #          repo().transact_many(all: data_q, count: count_q) do
+    #     {:ok, Page.new(data, counts, cursor_fn, page_opts)}
+    #   end
+    # end
+    #
+    # def pages(
+    #       cursor_fn,
+    #       group_fn,
+    #       page_opts,
+    #       base_filters \\ [],
+    #       data_filters \\ [],
+    #       count_filters \\ []
+    #     )
+    #
+    # def pages(
+    #       cursor_fn,
+    #       group_fn,
+    #       page_opts,
+    #       base_filters,
+    #       data_filters,
+    #       count_filters
+    #     ) do
+    #   Bonfire.API.GraphQL.Pagination.pages(
+    #     Queries,
+    #     Geolocation,
+    #     cursor_fn,
+    #     group_fn,
+    #     page_opts,
+    #     base_filters,
+    #     data_filters,
+    #     count_filters
+    #   )
+    # end
 
     def geolocation(%{id: id}, info) do
       ResolveField.run(%ResolveField{
@@ -118,22 +110,39 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       })
     end
 
-    def all_geolocations(_page_opts, _info) do
-      Geolocations.many()
-    end
+    # TODO: unused since the `spatialThings(start, limit)` list was replaced by the `spatialThings` connection
+    # def all_geolocations(_page_opts, _info) do
+    #   Geolocations.many()
+    # end
 
-    def geolocations(page_opts, info) do
-      ResolveRootPage.run(%ResolveRootPage{
-        module: __MODULE__,
-        fetcher: :fetch_geolocations,
-        page_opts: page_opts,
-        info: info,
-        # popularity
-        cursor_validators: [
-          &(is_integer(&1) and &1 >= 0),
-          &Needle.UID.cast/1
-        ]
-      })
+    # TODO: unused since the `spatialThingsPages` field was replaced by the `spatialThings` connection
+    # def geolocations(page_opts, info) do
+    #   ResolveRootPage.run(%ResolveRootPage{
+    #     module: __MODULE__,
+    #     fetcher: :fetch_geolocations,
+    #     page_opts: page_opts,
+    #     info: info,
+    #     # popularity
+    #     cursor_validators: [
+    #       &(is_integer(&1) and &1 >= 0),
+    #       &Needle.UID.cast/1
+    #     ]
+    #   })
+    # end
+
+    @doc "Resolves the `spatialThings` Relay connection: one query per page, plus a count only when `pageInfo.totalCount` is requested. Only the spatial things the user may see are listed and counted."
+    def geolocations_connection(args, info) do
+      query =
+        Queries.query(Geolocation, [:default, user: GraphQL.current_user(info)])
+
+      with {:ok, %{edges: edges} = connection} <-
+             GraphQL.Pagination.connection_paginate_with_count(query, args, info) do
+        {:ok,
+         %{
+           connection
+           | edges: Enum.map(edges, &%{&1 | node: Geolocations.populate_coordinates(&1.node)})
+         }}
+      end
     end
 
     ## fetchers
@@ -150,32 +159,33 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       end
     end
 
-    def fetch_geolocations(page_opts, info) do
-      # FIXME once we re-integrate Character:
-      # page_result =
-      #   FetchPage.run(%FetchPage{
-      #     queries: Queries,
-      #     query: Geolocation,
-      #     cursor_fn: Geolocations.cursor(:followers),
-      #     page_opts: page_opts,
-      #     base_filters: [user: GraphQL.current_user(info)],
-      #     data_filters: [page: [desc: [followers: page_opts]]]
-      #   })
-
-      page_result =
-        FetchPage.run(%FetchPage{
-          queries: Queries,
-          query: Geolocation,
-          page_opts: page_opts,
-          base_filters: [user: GraphQL.current_user(info)]
-        })
-
-      with {:ok, %{edges: edges} = page} <- page_result do
-        edges = Enum.map(edges, &Geolocations.populate_coordinates/1)
-        {:ok, %{page | edges: edges}}
-        # {:ok, page}
-      end
-    end
+    # TODO: unused since the `spatialThingsPages` field was replaced by the `spatialThings` connection
+    # def fetch_geolocations(page_opts, info) do
+    #   # FIXME once we re-integrate Character:
+    #   # page_result =
+    #   #   FetchPage.run(%FetchPage{
+    #   #     queries: Queries,
+    #   #     query: Geolocation,
+    #   #     cursor_fn: Geolocations.cursor(:followers),
+    #   #     page_opts: page_opts,
+    #   #     base_filters: [user: GraphQL.current_user(info)],
+    #   #     data_filters: [page: [desc: [followers: page_opts]]]
+    #   #   })
+    #
+    #   page_result =
+    #     FetchPage.run(%FetchPage{
+    #       queries: Queries,
+    #       query: Geolocation,
+    #       page_opts: page_opts,
+    #       base_filters: [user: GraphQL.current_user(info)]
+    #     })
+    #
+    #   with {:ok, %{edges: edges} = page} <- page_result do
+    #     edges = Enum.map(edges, &Geolocations.populate_coordinates/1)
+    #     {:ok, %{page | edges: edges}}
+    #     # {:ok, page}
+    #   end
+    # end
 
     ## `Decimal` in the API, floats in storage
 

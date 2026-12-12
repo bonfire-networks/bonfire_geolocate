@@ -23,25 +23,26 @@ if Code.ensure_loaded?(Bonfire.API.GraphQL.Schema) do
       end
     end
 
-    describe "spatialThingPages" do
-      @tag :todo
-      test "fetches a paginated list of geolocations" do
-        user = fake_user!()
-        _geos = some(5, fn -> fake_geolocation!(user) end)
-
-        q = Bonfire.Geolocate.Test.Faking.geolocation_pages_query()
-        conn = user_conn(user)
-
-        vars = %{
-          limit: 2
-        }
-
-        assert geolocations = grumble_post_key(q, conn, :spatial_things_pages, vars)
-
-        assert geolocations["totalCount"] == 5
-        assert Enum.count(geolocations["edges"]) == 2
-      end
-    end
+    # TODO: replaced by the `spatialThings` connection tests in graphql_connection_test.exs
+    # describe "spatialThingPages" do
+    #   @tag :todo
+    #   test "fetches a paginated list of geolocations" do
+    #     user = fake_user!()
+    #     _geos = some(5, fn -> fake_geolocation!(user) end)
+    #
+    #     q = Bonfire.Geolocate.Test.Faking.geolocation_pages_query()
+    #     conn = user_conn(user)
+    #
+    #     vars = %{
+    #       limit: 2
+    #     }
+    #
+    #     assert geolocations = grumble_post_key(q, conn, :spatial_things_pages, vars)
+    #
+    #     assert geolocations["totalCount"] == 5
+    #     assert Enum.count(geolocations["edges"]) == 2
+    #   end
+    # end
 
     describe "geolocation.in_scope_of" do
       @tag :todo

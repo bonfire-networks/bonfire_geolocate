@@ -35,8 +35,12 @@ defmodule Bonfire.Geolocate.API.GraphQLMasto.LocationsAdapter do
   """
   @graphql """
   query($limit: Int) {
-    spatialThings(limit: $limit) {
-      #{@location_fields}
+    spatialThings(first: $limit) {
+      edges {
+        node {
+          #{@location_fields}
+        }
+      }
     }
   }
   """
@@ -44,8 +48,10 @@ defmodule Bonfire.Geolocate.API.GraphQLMasto.LocationsAdapter do
     limit = params["limit"] || 10
 
     case graphql(conn, :list_locations, %{"limit" => limit}) do
-      %{data: %{spatialThings: locs}} when is_list(locs) ->
-        Enum.map(locs, &unwrap_geom/1)
+      %{data: %{spatialThings: %{edges: edges} = connection}} when is_list(edges) ->
+        connection
+        |> Bonfire.API.GraphQL.connection_nodes()
+        |> Enum.map(&unwrap_geom/1)
 
       other ->
         err(other, "Unexpected response")

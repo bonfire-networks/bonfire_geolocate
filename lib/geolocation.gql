@@ -49,7 +49,9 @@ type SpatialThing {
 
 	## Bonfire-specific
 
+	# Bonfire-only
 	canonicalUrl: String
+	# Bonfire-only
 	displayUsername: String
 	inScopeOf: AnyContext
 }
@@ -100,20 +102,40 @@ type SpatialThingResponse {
 	spatialThing: SpatialThing
 }
 
-type SpatialThingsPage {
-	page_info: PageInfo
-	edges: [SpatialThing]
-	totalCount: Int
+# removed: `SpatialThingsPage`, the page type of `spatialThingsPages`, which the `spatialThings` connection replaces
+# type SpatialThingsPage {
+# 	page_info: PageInfo
+# 	edges: [SpatialThing]
+# 	totalCount: Int
+# }
+
+"A page of spatial things, as a Relay connection"
+type SpatialThingConnection {
+	edges: [SpatialThingEdge!]!
+	pageInfo: PageInfo!
+}
+
+type SpatialThingEdge {
+	cursor: String!
+	node: SpatialThing!
 }
 
 type GeolocationQuery {
 	spatialThing(id: ID): SpatialThing
-	spatialThings(start: ID, limit: Int): [SpatialThing!]
-	spatialThingsPages(
-		limit: Int
-		before: [Cursor]
-		after: [Cursor]
-	): SpatialThingsPage!
+	"Relay connection of the spatial things the current user may see"
+	spatialThings(
+		first: Int
+		after: String
+		last: Int
+		before: String
+	): SpatialThingConnection!
+	# removed: `spatialThingsPages` and the `spatialThings(start, limit)` list, which the `spatialThings` connection replaces
+	# spatialThings(start: ID, limit: Int): [SpatialThing!]
+	# spatialThingsPages(
+	# 	limit: Int
+	# 	before: [Cursor]
+	# 	after: [Cursor]
+	# ): SpatialThingsPage!
 }
 
 type GeolocationMutation {

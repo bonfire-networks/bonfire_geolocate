@@ -24,11 +24,8 @@ defmodule Bonfire.Geolocate.GraphQL.Hydration do
         spatial_thing: [
           resolve: &Bonfire.Geolocate.GraphQL.geolocation/2
         ],
-        spatial_things_pages: [
-          resolve: &Bonfire.Geolocate.GraphQL.geolocations/2
-        ],
         spatial_things: [
-          resolve: &Bonfire.Geolocate.GraphQL.all_geolocations/2
+          resolve: &Bonfire.Geolocate.GraphQL.geolocations_connection/2
         ]
       },
       geolocation_mutation: %{
