@@ -42,6 +42,7 @@ defmodule Bonfire.Geolocate.ViewerLocation do
   """
   def resolve(context, opts \\ []) do
     geocode = opts[:geocode] || (&Bonfire.Geolocate.Geocode.coordinates/1)
+
     setting =
       Settings.declare_and_get(
         [
