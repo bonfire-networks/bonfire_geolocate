@@ -69,6 +69,10 @@ defmodule Bonfire.Geolocate.MapLive do
     Bonfire.Common.Config.get([Bonfire.Geolocate, :map_styles], [])
   end
 
+  @doc "The map styles offered, as `{name, label}` options of the map style setting: names as text, as the setting stores and `map_style_url/1` reads them. The same for every viewer: the context is taken for `{:enum_from_fun, _}`."
+  def map_style_options(_context \\ nil),
+    do: Enum.map(map_styles(), fn {name, label} -> {to_string(name), label} end)
+
   @doc "The URL of the map style for the current user (their setting, else the instance's, else the default in config): a style's name on the styles' server, or a style given as a full URL as it is. Nil without a styles' server."
   def map_style_url(context) do
     # only the `openfreemap` backend draws a map style (Mapbox's are its raster tiles)
@@ -77,7 +81,18 @@ defmodule Bonfire.Geolocate.MapLive do
 
   defp do_map_style_url(context) do
     style =
-      Bonfire.Common.Settings.get([Bonfire.Geolocate, :map_style], "liberty", context)
+      Bonfire.Common.Settings.declare_and_get(
+        [
+          name: l("Map style"),
+          description:
+            l("How maps look (when the instance uses a server of map styles, eg. OpenFreeMap)."),
+          scopes: [:user, :instance],
+          type: {:enum_from_fun, {__MODULE__, :map_style_options}}
+        ],
+        [Bonfire.Geolocate, :map_style],
+        "liberty",
+        context
+      )
       |> to_string()
 
     base = map_styles_url()

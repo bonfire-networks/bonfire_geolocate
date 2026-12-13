@@ -3,7 +3,7 @@
   {#case Settings.get([Bonfire.Geolocate, :location], nil, @__context__)}
     {#match location when not is_nil(location) and location != ""}
       {#case Forecastr.forecast(:today, location,
-          units: Settings.get(:measurement_units, :metric, @__context__),
+          units: measurement_units(@__context__),
           renderer: Forecastr.Renderer.JSON
         )}
         {#match {:ok, weather_data}}
@@ -59,7 +59,7 @@
                         <div class="flex items-center gap-1.5" title={l("Wind")}>
                           <#Icon iconify="ph:wind" class="size-4 text-subtle" aria-hidden="true" />
                           <span class="text-sm font-medium text-muted whitespace-nowrap">
-                            {format_wind_speed(speed, Settings.get(:measurement_units, :metric, @__context__))}
+                            {format_wind_speed(speed, measurement_units(@__context__))}
                             {#if wind_direction(Map.get(weather_data, "wind_bearing"))}
                               <span class="text-subtle lowercase">{wind_direction(Map.get(weather_data, "wind_bearing"))}</span>
                             {/if}

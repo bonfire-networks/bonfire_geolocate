@@ -14,7 +14,20 @@ defmodule Bonfire.Geolocate.WidgetForecastLive do
 
   @doc "Configures forecastr with the API key from Settings (user > account > instance cascade)."
   def maybe_configure_forecast(context) do
-    case Bonfire.Common.Settings.get([Bonfire.Geolocate, :pirate_weather_api_key], nil, context) do
+    case Bonfire.Common.Settings.declare_and_get(
+           [
+             name: l("Pirate Weather API Key"),
+             description:
+               l("Enter your API key from pirateweather.net for the weather forecast widget"),
+             scopes: [:user, :instance],
+             type: :string
+           ],
+           [Bonfire.Geolocate, :pirate_weather_api_key],
+           nil,
+           type: :secret,
+           current_user: current_user(context)
+         )
+         |> Bonfire.Common.Secret.reveal() do
       api_key when is_binary(api_key) and api_key != "" ->
         # FIXME: this means user keys will be applied globally
         Application.put_env(:forecastr, :appid, api_key)
@@ -28,16 +41,24 @@ defmodule Bonfire.Geolocate.WidgetForecastLive do
     nil
   end
 
-  declare_settings(:select, l("Measurement Units"),
-    keys: [:measurement_units],
-    options: [
-      metric: l("Metric (meters, celsius, etc)"),
-      imperial: l("Imperial (miles, fahrenheit, etc)")
-    ],
-    default_value: :metric,
-    description: l("Select units to use for distance, temperature, etc."),
-    scope: :user
-  )
+  @doc "The units the viewer chose for distance, temperature, etc.: `:metric` or `:imperial`."
+  def measurement_units(context) do
+    Bonfire.Common.Settings.declare_and_get(
+      [
+        name: l("Measurement Units"),
+        description: l("Select units to use for distance, temperature, etc."),
+        scopes: [:user, :instance],
+        type: {:enum, [:metric, :imperial]},
+        labels: %{
+          metric: l("Metric (meters, celsius, etc)"),
+          imperial: l("Imperial (miles, fahrenheit, etc)")
+        }
+      ],
+      [:measurement_units],
+      :metric,
+      context
+    )
+  end
 
   @doc """
   Converts wind bearing (degrees) to compass direction.

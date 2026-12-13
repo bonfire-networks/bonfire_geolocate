@@ -42,7 +42,18 @@ defmodule Bonfire.Geolocate.ViewerLocation do
   """
   def resolve(context, opts \\ []) do
     geocode = opts[:geocode] || (&Bonfire.Geolocate.Geocode.coordinates/1)
-    setting = Settings.get(@setting_keys, nil, context)
+    setting =
+      Settings.declare_and_get(
+        [
+          name: l("Location"),
+          description: l("Set your location to display weather on your dashboard."),
+          scopes: [:user, :instance],
+          type: :string
+        ],
+        @setting_keys,
+        nil,
+        context
+      )
 
     from_setting(setting, geocode, context) || from_profile(context, geocode)
   end
