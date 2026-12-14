@@ -12,33 +12,29 @@ defmodule Bonfire.Geolocate.WidgetForecastLive do
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
-  @doc "Configures forecastr with the API key from Settings (user > account > instance cascade)."
-  def maybe_configure_forecast(context) do
-    case Bonfire.Common.Settings.declare_and_get(
-           [
-             name: l("Pirate Weather API Key"),
-             description:
-               l("Enter your API key from pirateweather.net for the weather forecast widget"),
-             scopes: [:user, :instance],
-             type: :string
-           ],
-           [Bonfire.Geolocate, :pirate_weather_api_key],
-           nil,
-           type: :secret,
-           current_user: current_user(context)
-         )
-         |> Bonfire.Common.Secret.reveal() do
-      api_key when is_binary(api_key) and api_key != "" ->
-        # FIXME: this means user keys will be applied globally
-        Application.put_env(:forecastr, :appid, api_key)
-        Application.put_env(:forecastr, :backend, Forecastr.PirateWeather)
-        Application.put_env(:forecastr, :ttl, 14 * 60_000)
+  @doc "The options of the viewer's forecast: their units, and the Pirate Weather key from Settings (user > account > instance cascade) for this call only, as forecastr takes it per call (`appid:`), so one viewer's key is never used for another's forecast. With no key set, forecastr's own config (the environment's key, else its default backend) applies."
+  def forecast_opts(context) do
+    [units: measurement_units(context), renderer: Forecastr.Renderer.JSON] ++
+      case Bonfire.Common.Settings.declare_and_get(
+             [
+               name: l("Pirate Weather API Key"),
+               description:
+                 l("Enter your API key from pirateweather.net for the weather forecast widget"),
+               scopes: [:user, :instance],
+               type: :string
+             ],
+             [Bonfire.Geolocate, :pirate_weather_api_key],
+             nil,
+             type: :secret,
+             current_user: current_user(context)
+           )
+           |> Bonfire.Common.Secret.reveal() do
+        api_key when is_binary(api_key) and api_key != "" ->
+          [appid: api_key, backend: Forecastr.PirateWeather]
 
-      _ ->
-        nil
-    end
-
-    nil
+        _ ->
+          []
+      end
   end
 
   @doc "The units the viewer chose for distance, temperature, etc.: `:metric` or `:imperial`."

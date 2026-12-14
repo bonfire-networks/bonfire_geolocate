@@ -1,11 +1,7 @@
 <div class="">
-  {maybe_configure_forecast(@__context__)}
   {#case Settings.get([Bonfire.Geolocate, :location], nil, @__context__)}
     {#match location when not is_nil(location) and location != ""}
-      {#case Forecastr.forecast(:today, location,
-          units: measurement_units(@__context__),
-          renderer: Forecastr.Renderer.JSON
-        )}
+      {#case Forecastr.forecast(:today, location, forecast_opts(@__context__))}
         {#match {:ok, weather_data}}
           {#case weather_data}
             {#match %{
