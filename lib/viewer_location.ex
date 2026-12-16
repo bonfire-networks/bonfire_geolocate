@@ -2,12 +2,19 @@ defmodule Bonfire.Geolocate.ViewerLocation do
   @moduledoc """
   Where the viewer is, for things like the "nearby" feed filter.
 
-  In order: the user's location setting (`[Bonfire.Geolocate, :location]`, per user, cascading from the instance), then the profile's own `location` text. The setting holds coordinates as `"lat,long"` rounded to about 100 m (3 decimals), or, when set by hand for the weather widget, a place name to geocode. The profile's location is only read, never written; a location detected by the browser is saved to the setting only.
+  In order: the user's location setting (`[Bonfire.Geolocate, :location]`, per user), then the profile's own `location` text. The setting holds coordinates as `"lat,long"` rounded to about 100 m (3 decimals), or, when set by hand for the weather widget, a place name to geocode. The profile's location is only read, never written; a location detected by the browser is saved to the setting only.
 
   Geocoding a place name calls an outside service (`Bonfire.Geolocate.Geocode`), so it only happens when the setting has no coordinates, and callers should keep the result rather than call this on each render or query.
   """
   use Bonfire.Common.Utils
   use Bonfire.Common.Settings
+
+  # this feature's page in the settings: each feature has its own, declared by the extension that owns it
+  Settings.declare_settings_category(:location,
+    name: l("Location"),
+    parent: :features,
+    order: 4
+  )
 
   @setting_keys [Bonfire.Geolocate, :location]
   @name_setting_keys [Bonfire.Geolocate, :location_name]
@@ -46,9 +53,12 @@ defmodule Bonfire.Geolocate.ViewerLocation do
     setting =
       Settings.declare_and_get(
         [
+          category: :location,
+          order: 1,
           name: l("Location"),
           description: l("Set your location to display weather on your dashboard."),
-          scopes: [:user, :instance],
+          # a person's own place: an instance has none to offer its members
+          scopes: [:user],
           type: :string
         ],
         @setting_keys,

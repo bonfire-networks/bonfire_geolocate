@@ -12,11 +12,21 @@ defmodule Bonfire.Geolocate.WidgetForecastLive do
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
+  # this feature's page in the settings: each feature has its own, declared by the extension that owns it
+  Bonfire.Common.Settings.declare_settings_category(:weather,
+    name: l("Weather"),
+    description: l("The service that forecasts the weather."),
+    parent: :features,
+    order: 5
+  )
+
   @doc "The options of the viewer's forecast: their units, and the Pirate Weather key from Settings (user > account > instance cascade) for this call only, as forecastr takes it per call (`appid:`), so one viewer's key is never used for another's forecast. With no key set, forecastr's own config (the environment's key, else its default backend) applies."
   def forecast_opts(context) do
     [units: measurement_units(context), renderer: Forecastr.Renderer.JSON] ++
       case Bonfire.Common.Settings.declare_and_get(
              [
+               category: :weather,
+               order: 1,
                name: l("Pirate Weather API Key"),
                description:
                  l("Enter your API key from pirateweather.net for the weather forecast widget"),
@@ -41,6 +51,8 @@ defmodule Bonfire.Geolocate.WidgetForecastLive do
   def measurement_units(context) do
     Bonfire.Common.Settings.declare_and_get(
       [
+        category: :location,
+        order: 2,
         name: l("Measurement Units"),
         description: l("Select units to use for distance, temperature, etc."),
         scopes: [:user, :instance],

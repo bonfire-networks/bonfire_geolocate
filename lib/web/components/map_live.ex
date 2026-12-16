@@ -83,6 +83,8 @@ defmodule Bonfire.Geolocate.MapLive do
     style =
       Bonfire.Common.Settings.declare_and_get(
         [
+          category: :location,
+          order: 3,
           name: l("Map style"),
           description:
             l("How maps look (when the instance uses a server of map styles, eg. OpenFreeMap)."),
