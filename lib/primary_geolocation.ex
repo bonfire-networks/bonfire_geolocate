@@ -13,6 +13,10 @@ defmodule Bonfire.Geolocate.PrimaryGeolocation do
     belongs_to(:geolocation, Bonfire.Geolocate.Geolocation)
   end
 
+  @behaviour Bonfire.Common.SchemaModule
+  @impl true
+  def context_module, do: Bonfire.Geolocate.PrimaryGeolocations
+
   @cast [:geolocation_id]
   @required [:geolocation_id]
 

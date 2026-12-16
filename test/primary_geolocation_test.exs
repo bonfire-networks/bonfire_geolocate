@@ -28,4 +28,12 @@ defmodule Bonfire.Geolocate.PrimaryGeolocationTest do
              %{}
            ).valid?
   end
+
+  test "declares its context, so it is known as a schema and disabled together with it" do
+    assert Bonfire.Geolocate.PrimaryGeolocation in Bonfire.Common.SchemaModule.modules_all()
+
+    assert Bonfire.Geolocate.PrimaryGeolocations in Bonfire.Common.Repo.MissingTables.modules_to_disable(
+             [Bonfire.Geolocate.PrimaryGeolocation]
+           )
+  end
 end

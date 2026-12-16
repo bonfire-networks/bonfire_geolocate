@@ -362,6 +362,48 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyTest do
     refute match?(%{nearby: %{lat: _}}, pending_filters(result))
   end
 
+  describe "in a feed" do
+    setup do
+      author = fake_user!("nearby author")
+
+      post =
+        Bonfire.Posts.Fake.fake_post!(author, "public", %{
+          post_content: %{html_body: "a post with no place"}
+        })
+
+      filters = %{
+        subjects: [author.id],
+        activity_types: [:create],
+        time_limit: 0,
+        nearby: %{lat: 10.0, long: 20.0, km: 5, include_no_place: false}
+      }
+
+      {:ok, author: author, post: post, filters: filters}
+    end
+
+    test "the nearby filter leaves out a post with no place", %{
+      author: author,
+      post: post,
+      filters: filters
+    } do
+      page = Bonfire.Social.FeedLoader.feed(:custom, filters, current_user: author)
+
+      refute Bonfire.Social.FeedLoader.feed_contains?(page, post, current_user: author)
+    end
+
+    test "with the filter module disabled, the feed is as if there was no nearby filter", %{
+      author: author,
+      post: post,
+      filters: filters
+    } do
+      Process.put([:bonfire_geolocate, Bonfire.Geolocate.FeedFilters, :modularity], :disabled)
+
+      page = Bonfire.Social.FeedLoader.feed(:custom, filters, current_user: author)
+
+      assert Bonfire.Social.FeedLoader.feed_contains?(page, post, current_user: author)
+    end
+  end
+
   defp pending_filters({:noreply, socket}), do: socket.assigns[:pending_filters]
   defp pending_filters(_), do: %{}
 end
