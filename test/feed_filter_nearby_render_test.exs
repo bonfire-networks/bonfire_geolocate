@@ -5,6 +5,8 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
 
   use Bonfire.Common.Settings
   alias Bonfire.Geolocate.FeedFilterNearbyLive
+
+  doctest Bonfire.Geolocate.FeedFilterNearbyLive, only: [summary: 3], import: true
   alias Bonfire.UI.Common.FeedFilterControlModule
 
   defp user_with(settings \\ []) do
@@ -69,7 +71,7 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
                  "form[phx-submit='Bonfire.Geolocate:set_place'] button[data-role=detect_location]"
                )
 
-      assert [] = Floki.find(html, "select[name=radius]")
+      assert [] = Floki.find(html, "input[name=radius]")
       assert [] = Floki.find(html, "input[name=include_no_place][type=checkbox]")
       assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "Anywhere"
     end
@@ -80,25 +82,28 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
       user = user_with([{[Bonfire.Geolocate, :location_name], "Totnes"} | @coords])
       html = row(user)
 
-      assert [_] = Floki.find(html, "select[name=radius]")
+      assert [_ | _] = Floki.find(html, "[data-role=nearby_radius] input[type=radio][name=radius]")
       assert [button] = Floki.find(html, "button[data-role=detect_location]")
       assert Floki.attribute(button, "aria-label") == ["Detect location"]
 
       assert [checkbox] = Floki.find(html, "input[name=include_no_place][type=checkbox]")
       assert Floki.attribute(checkbox, "checked") != []
-      assert Floki.text(html) =~ "Also show online events and anything with no place specified"
+      assert Floki.text(html) =~ "Include things with no place"
+      # no help paragraph: the profile's note says where "nearby" is from
+      refute Floki.text(html) =~ "Where it is"
 
       assert [place] = Floki.find(html, "input[name=place]")
       assert Floki.attribute(place, "value") == ["Totnes"]
     end
 
-    test "the row is open when a radius is set, closed for Anywhere" do
+    test "the row stays closed when a radius is set, as for Anywhere, its summary naming the place and distance" do
+      user = user_with([{[Bonfire.Geolocate, :location_name], "Totnes"} | @coords])
       filters = %{nearby: %{lat: 50.432, long: -3.684, km: 50, include_no_place: true}}
+      html = row(user, filters: filters)
 
-      assert [details] =
-               row(user_with(@coords), filters: filters) |> Floki.find("details[data-row=nearby]")
-
-      assert Floki.attribute(details, "open") != []
+      assert [details] = Floki.find(html, "details[data-row=nearby]")
+      assert Floki.attribute(details, "open") == []
+      assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "Totnes · 50 km"
 
       assert [details] = row(user_with(@coords)) |> Floki.find("details[data-row=nearby]")
       assert Floki.attribute(details, "open") == []
@@ -116,21 +121,62 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
       filters = %{nearby: %{lat: 50.432, long: -3.684, km: 10, include_no_place: true}}
       html = row(user_with(@coords), filters: filters)
 
-      assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "Within 10 km"
-      options = Floki.find(html, "select[name=radius] option")
+      assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "10 km"
+      options = Floki.find(html, "[data-role=nearby_radius] input[name=radius]")
 
-      assert Enum.map(options, &(Floki.attribute(&1, "value") |> hd())) == [
-               "",
-               "5",
+      assert Enum.map(options, &(Floki.attribute(&1, "value") |> List.first(""))) == [
                "10",
                "25",
                "50",
-               "100"
+               "100",
+               ""
              ]
 
-      assert Floki.text(options) =~ "Within 100 km"
-      assert [selected] = Floki.find(html, "select[name=radius] option[selected]")
-      assert Floki.attribute(selected, "value") == ["10"]
+      assert Floki.find(html, "[data-role=nearby_radius]") |> Floki.text() =~ "100\u00A0km"
+      assert [checked] = Floki.find(html, "[data-role=nearby_radius] input[name=radius][checked]")
+      assert Floki.attribute(checked, "value") == ["10"]
+    end
+
+    test "a radius saved at 5, no longer a choice, checks none and is still the summary" do
+      filters = %{nearby: %{lat: 50.432, long: -3.684, km: 5, include_no_place: true}}
+      html = row(user_with(@coords), filters: filters)
+
+      assert [] = Floki.find(html, "[data-role=nearby_radius] input[name=radius][checked]")
+      assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "5 km"
+    end
+
+    test "Any is checked when the filter is off" do
+      html = row(user_with(@coords))
+
+      assert [checked] = Floki.find(html, "[data-role=nearby_radius] input[name=radius][checked]")
+      assert Floki.attribute(checked, "value") in [[""], []]
+    end
+
+    test "the no-place toggle is disabled, with a hint, while Any is picked, and enabled with a distance" do
+      html = row(user_with(@coords))
+
+      assert [toggle] = Floki.find(html, "input[name=include_no_place][type=checkbox]")
+      assert Floki.attribute(toggle, "disabled") != []
+      assert Floki.find(html, "[data-role=include_no_place_hint]") |> Floki.text() =~ "Pick a distance first"
+
+      filters = %{nearby: %{lat: 50.432, long: -3.684, km: 25, include_no_place: true}}
+      html = row(user_with(@coords), filters: filters)
+
+      assert [toggle] = Floki.find(html, "input[name=include_no_place][type=checkbox]")
+      assert Floki.attribute(toggle, "disabled") == []
+      assert [] = Floki.find(html, "[data-role=include_no_place_hint]")
+    end
+
+    # a browser sends no disabled input: were only the hidden "false" sent while Any, picking a distance would turn the toggle off
+    test "while Any is picked, the toggle's hidden \"false\" is disabled too, so a distance picked next keeps things with no place" do
+      html = row(user_with(@coords))
+      assert [hidden] = Floki.find(html, "input[name=include_no_place][type=hidden]")
+      assert Floki.attribute(hidden, "disabled") != []
+
+      filters = %{nearby: %{lat: 50.432, long: -3.684, km: 25, include_no_place: true}}
+      html = row(user_with(@coords), filters: filters)
+      assert [hidden] = Floki.find(html, "input[name=include_no_place][type=hidden]")
+      assert Floki.attribute(hidden, "disabled") == []
     end
 
     test "the summary and the radius choices are in miles for an imperial viewer, converted back from kilometres" do
@@ -138,22 +184,13 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
       filters = %{nearby: %{lat: 50.432, long: -3.684, km: 16.09, include_no_place: true}}
       html = row(user, filters: filters)
 
-      assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "Within 10 mi"
-      options = Floki.find(html, "select[name=radius] option")
+      assert Floki.find(html, "[data-role=row_value]") |> Floki.text() =~ "10 mi"
+      radius = Floki.find(html, "[data-role=nearby_radius]")
 
-      assert Enum.map(options, &(Floki.attribute(&1, "value") |> hd())) == [
-               "",
-               "5",
-               "10",
-               "25",
-               "50",
-               "100"
-             ]
-
-      assert Floki.text(options) =~ "Within 100 mi"
-      refute Floki.text(options) =~ " km"
-      assert [selected] = Floki.find(html, "select[name=radius] option[selected]")
-      assert Floki.attribute(selected, "value") == ["10"]
+      assert Floki.text(radius) =~ "100\u00A0mi"
+      refute Floki.text(radius) =~ "km"
+      assert [checked] = Floki.find(html, "[data-role=nearby_radius] input[name=radius][checked]")
+      assert Floki.attribute(checked, "value") == ["10"]
     end
 
     test "a typed place's name is shown while it is the point of the search, else the saved name" do

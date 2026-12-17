@@ -19,7 +19,8 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyLive do
   @doc "What the editor keeps for controls between events, by control name."
   prop control_state, :map, default: %{}
 
-  @radii [5, 10, 25, 50, 100]
+  # a filter or setting saved at a value no longer offered (5) still applies
+  @radii [10, 25, 50, 100]
   @km_per_mile 1.609344
 
   @doc "The radius choices, in the viewer's units."
@@ -39,18 +40,33 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyLive do
 
   @doc "Kilometres, in the viewer's units: the nearest of the choices when imperial."
   def from_km(km, :imperial) when is_number(km),
-    do: Enum.min_by(@radii, &abs(&1 - km / @km_per_mile))
+    # 5 kept here, so a radius saved at 5 mi reads as 5 (no choice picked), not as the nearest choice
+    do: Enum.min_by([5 | @radii], &abs(&1 - km / @km_per_mile))
 
   def from_km(km, _metric), do: km
 
-  @doc "The summary in the row's header."
-  def summary(filters, units) do
+  @doc """
+  The summary in the row's header: the place and the distance, so the row can stay closed. The place is left out when it has no name.
+
+      iex> summary(%{nearby: %{km: 50}}, :metric, "Roma")
+      "Roma · 50 km"
+
+      iex> summary(%{nearby: %{km: 16.09}}, :imperial, nil)
+      "10 mi"
+
+      iex> summary(%{nearby: nil}, :metric, "Roma")
+      "Anywhere"
+  """
+  def summary(filters, units, place \\ nil) do
     case e(filters, :nearby, nil) do
       %{km: km} when is_number(km) ->
-        case units do
-          :imperial -> l("Within %{mi} mi", mi: from_km(km, units))
-          _ -> l("Within %{km} km", km: from_km(km, units))
-        end
+        distance =
+          case units do
+            :imperial -> l("%{mi} mi", mi: from_km(km, units))
+            _ -> l("%{km} km", km: from_km(km, units))
+          end
+
+        if place in [nil, ""], do: distance, else: "#{place} · #{distance}"
 
       _ ->
         l("Anywhere")
