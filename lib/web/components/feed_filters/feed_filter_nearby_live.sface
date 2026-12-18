@@ -5,145 +5,134 @@
         {#match {viewer, nearby}}
           {#case place_name(@feed_filters, @control_state, viewer)}
             {#match place}
-          <Bonfire.UI.Common.FeedFilterRowLive
-            id={@id}
-            name="nearby"
-            label={l("Nearby")}
-            click="Bonfire.Geolocate:locate"
-            target={@target}
-            active={not is_nil(nearby)}
-            value={summary(@feed_filters, units, place)}
-          >
-            {!-- closed until clicked, as the editor's other rows: the summary says the place and distance --}
-            <div class="pb-3 flex flex-col gap-3">
-              {#if viewer && viewer.source == :profile}
-                <p class="text-xs text-muted">{l("Using the location on your profile.")}</p>
-              {/if}
-              {!-- the browser's location, asked for only when the button is pressed (see the hook) --}
-              <div
-                id={"#{@id}_detect_location"}
-                :hook
-                class="flex flex-col gap-1"
-                data-denied={l("Couldn't get your location. Check that this site may use it.")}
-                data-unsupported={l("This browser can't share its location.")}
+              <Bonfire.UI.Common.FeedFilterRowLive
+                id={@id}
+                name="nearby"
+                label={l("Nearby")}
+                click="Bonfire.Geolocate:locate"
+                target={@target}
+                active={not is_nil(nearby)}
+                value={summary(@feed_filters, units, place)}
               >
-                <form
-                  id={"#{@id}_nearby_place_form"}
-                  phx-submit="Bonfire.Geolocate:set_place"
-                  phx-target={@target}
-                  class="flex flex-col gap-1"
-                >
-                  <label for={"#{@id}_nearby_place"} class="sr-only">{l("Place")}</label>
-                  <div class="join w-full">
-                    <input
-                      id={"#{@id}_nearby_place"}
-                      type="text"
-                      name="place"
-                      value={place}
-                      placeholder={l("Type a place or detect your location")}
-                      autocomplete="off"
-                      spellcheck="false"
-                      class="input input-sm join-item flex-1 min-w-0 text-base"
-                    />
-                    {!-- shown by the hook once the typed text differs from the saved place --}
-                    <button
-                      type="submit"
-                      class="btn btn-sm btn-square btn-primary join-item hidden"
-                      data-role="search_place"
-                      aria-label={l("Search here")}
-                      title={l("Search here")}
-                    >
-                      <#Icon iconify="ph:magnifying-glass-duotone" class="size-4" />
-                    </button>
-                    {!-- bordered and on the field's background, so field and button read as one joined control --}
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-square join-item border-base-content/20 border-l-0 bg-base-100 text-muted shadow-none hover:bg-fill hover:text-base-content"
-                      data-role="detect_location"
-                      aria-label={l("Detect location")}
-                      title={l("Detect location")}
-                    >
-                      <#Icon iconify="ph:crosshair-simple-duotone" class="size-4" />
-                    </button>
-                  </div>
-                  <p
-                    :if={e(@control_state, :nearby, :place_not_found, false)}
-                    class="text-xs text-error"
-                    data-role="place_not_found"
+                {!-- closed until clicked, as the editor's other rows: the summary says the place and distance --}
+                <div class="pb-3 flex flex-col gap-3">
+                  {#if viewer && viewer.source == :profile}
+                    <p class="text-xs text-muted">{l("Using the location on your profile.")}</p>
+                  {/if}
+                  {!-- the browser's location, asked for only when the button is pressed (see the hook) --}
+                  <div
+                    id={"#{@id}_detect_location"}
+                    :hook
+                    class="flex flex-col gap-1"
+                    data-denied={l("Couldn't get your location. Check that this site may use it.")}
+                    data-unsupported={l("This browser can't share its location.")}
                   >
-                    {l("We couldn't find that place.")}
-                  </p>
-                </form>
-                <p class="text-xs text-error" data-role="detect_location_error" hidden />
-              </div>
-              {#if not is_nil(viewer) or not is_nil(nearby)}
-                <form
-                  id={"#{@id}_nearby_form"}
-                  phx-change="Bonfire.Geolocate:set_nearby"
-                  phx-target={@target}
-                  class="flex flex-col gap-3"
-                >
-                  {!-- segmented as `Bonfire.UI.Common.SettingsRadiosLive`'s `:segmented` variant; "Any" sends an empty radius, which turns the filter off as "Anywhere" did. A radius saved at a value no longer offered (5) checks none. --}
-                  <fieldset class="flex gap-0.5 p-0.5 rounded-full bg-fill-strong" data-role="nearby_radius">
-                    <legend class="sr-only">{l("Distance")}</legend>
-                    {#for n <- radii()}
-                      <label class="cursor-pointer flex-1 min-w-0">
+                    <form
+                      id={"#{@id}_nearby_place_form"}
+                      phx-submit="Bonfire.Geolocate:set_place"
+                      phx-target={@target}
+                      class="flex flex-col gap-1"
+                    >
+                      <label for={"#{@id}_nearby_place"} class="sr-only">{l("Place")}</label>
+                      <div class="join w-full">
                         <input
-                          type="radio"
-                          name="radius"
-                          value={n}
-                          checked={from_km(e(@feed_filters, :nearby, :km, nil), units) == n}
-                          class="peer sr-only"
+                          id={"#{@id}_nearby_place"}
+                          type="text"
+                          name="place"
+                          value={place}
+                          placeholder={l("Type a place or detect your location")}
+                          autocomplete="off"
+                          spellcheck="false"
+                          class="input input-sm join-item flex-1 min-w-0 text-base"
                         />
-                        <span class="flex items-center justify-center h-8 px-2 rounded-full type-meta text-muted truncate transition-colors duration-150 hover:text-base-content peer-checked:bg-base-100 peer-checked:text-base-content peer-checked:font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
-                          {n}<span class="sr-only">&nbsp;{if units == :imperial, do: l("mi"), else: l("km")}</span>
+                        {!-- shown by the hook once the typed text differs from the saved place --}
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-square btn-primary join-item hidden"
+                          data-role="search_place"
+                          aria-label={l("Search here")}
+                          title={l("Search here")}
+                        >
+                          <#Icon iconify="ph:magnifying-glass-duotone" class="size-4" />
+                        </button>
+                        {!-- bordered and on the field's background, so field and button read as one joined control --}
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-square join-item border-base-content/20 border-l-0 bg-base-100 text-muted shadow-none hover:bg-fill hover:text-base-content"
+                          data-role="detect_location"
+                          aria-label={l("Detect location")}
+                          title={l("Detect location")}
+                        >
+                          <#Icon iconify="ph:crosshair-simple-duotone" class="size-4" />
+                        </button>
+                      </div>
+                      <p
+                        :if={e(@control_state, :nearby, :place_not_found, false)}
+                        class="text-xs text-error"
+                        data-role="place_not_found"
+                      >
+                        {l("We couldn't find that place.")}
+                      </p>
+                    </form>
+                    <p class="text-xs text-error" data-role="detect_location_error" hidden />
+                  </div>
+                  {#if not is_nil(viewer) or not is_nil(nearby)}
+                    <form
+                      id={"#{@id}_nearby_form"}
+                      phx-change="Bonfire.Geolocate:set_nearby"
+                      phx-target={@target}
+                      class="flex flex-col gap-3"
+                    >
+                      {!-- segmented as `Bonfire.UI.Common.SettingsRadiosLive`'s `:segmented` variant; "Any" sends an empty radius, which turns the filter off as "Anywhere" did. A radius saved at a value no longer offered (5) checks none. --}
+                      <fieldset class="flex gap-0.5 p-0.5 rounded-full bg-fill-strong" data-role="nearby_radius">
+                        <legend class="sr-only">{l("Distance")}</legend>
+                        {#for n <- radii()}
+                          <label class="cursor-pointer flex-1 min-w-0">
+                            <input
+                              type="radio"
+                              name="radius"
+                              value={n}
+                              checked={from_km(e(@feed_filters, :nearby, :km, nil), units) == n}
+                              class="peer sr-only"
+                            />
+                            <span class="flex items-center justify-center h-8 px-2 rounded-full type-meta text-muted truncate transition-colors duration-150 hover:text-base-content peer-checked:bg-base-100 peer-checked:text-base-content peer-checked:font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                              {n}<span class="sr-only">&nbsp;{if units == :imperial, do: l("mi"), else: l("km")}</span>
+                            </span>
+                          </label>
+                        {/for}
+                        {!-- Surface drops an attribute whose value is "", so the empty value is written out literally (as `SettingsRadiosLive` does) --}
+                        <label class="cursor-pointer flex-1 min-w-0">
+                          <input type="radio" name="radius" value="" checked={is_nil(nearby)} class="peer sr-only">
+                          <span class="flex items-center justify-center h-8 px-2 rounded-full type-meta text-muted truncate transition-colors duration-150 hover:text-base-content peer-checked:bg-base-100 peer-checked:text-base-content peer-checked:font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                            {l("Any")}
+                          </span>
+                        </label>
+                      </fieldset>
+                      {!-- disabled with Any, when there is no radius for it to qualify --}
+                      <label class={
+                        "flex items-center justify-between gap-3",
+                        "cursor-pointer": not is_nil(nearby),
+                        "cursor-not-allowed opacity-50": is_nil(nearby)
+                      }>
+                        <span class="flex flex-col">
+                          <span class="text-sm text-muted">{l("Include things with no place")}</span>
+                          <span :if={is_nil(nearby)} class="type-caption text-subtle" data-role="include_no_place_hint">{l("Pick a distance first")}</span>
                         </span>
+                        {!-- disabled with the checkbox: a browser sends no disabled input, so picking a distance after Any keeps the earlier choice (`set_nearby` falls back to it, else true) instead of this "false" --}
+                        <input type="hidden" name="include_no_place" value="false" disabled={is_nil(nearby)}>
+                        <input
+                          type="checkbox"
+                          name="include_no_place"
+                          value="true"
+                          checked={include_no_place?(@feed_filters)}
+                          disabled={is_nil(nearby)}
+                          class="toggle toggle-primary toggle-xs"
+                        />
                       </label>
-                    {/for}
-                    {!-- Surface drops an attribute whose value is "", so the empty value is written out literally (as `SettingsRadiosLive` does) --}
-                    <label class="cursor-pointer flex-1 min-w-0">
-                      <input
-                        type="radio"
-                        name="radius"
-                        value=""
-                        checked={is_nil(nearby)}
-                        class="peer sr-only"
-                      />
-                      <span class="flex items-center justify-center h-8 px-2 rounded-full type-meta text-muted truncate transition-colors duration-150 hover:text-base-content peer-checked:bg-base-100 peer-checked:text-base-content peer-checked:font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
-                        {l("Any")}
-                      </span>
-                    </label>
-                  </fieldset>
-                  {!-- disabled with Any, when there is no radius for it to qualify --}
-                  <label class={
-                    "flex items-center justify-between gap-3",
-                    "cursor-pointer": not is_nil(nearby),
-                    "cursor-not-allowed opacity-50": is_nil(nearby)
-                  }>
-                    <span class="flex flex-col">
-                      <span class="text-sm text-muted">{l("Include things with no place")}</span>
-                      <span :if={is_nil(nearby)} class="type-caption text-subtle" data-role="include_no_place_hint">{l("Pick a distance first")}</span>
-                    </span>
-                    {!-- disabled with the checkbox: a browser sends no disabled input, so picking a distance after Any keeps the earlier choice (`set_nearby` falls back to it, else true) instead of this "false" --}
-                    <input
-                      type="hidden"
-                      name="include_no_place"
-                      value="false"
-                      disabled={is_nil(nearby)}
-                    />
-                    <input
-                      type="checkbox"
-                      name="include_no_place"
-                      value="true"
-                      checked={include_no_place?(@feed_filters)}
-                      disabled={is_nil(nearby)}
-                      class="toggle toggle-primary toggle-xs"
-                    />
-                  </label>
-                </form>
-              {/if}
-            </div>
-          </Bonfire.UI.Common.FeedFilterRowLive>
+                    </form>
+                  {/if}
+                </div>
+              </Bonfire.UI.Common.FeedFilterRowLive>
           {/case}
       {/case}
   {/case}

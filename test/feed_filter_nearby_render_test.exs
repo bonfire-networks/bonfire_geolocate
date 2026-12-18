@@ -82,7 +82,9 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
       user = user_with([{[Bonfire.Geolocate, :location_name], "Totnes"} | @coords])
       html = row(user)
 
-      assert [_ | _] = Floki.find(html, "[data-role=nearby_radius] input[type=radio][name=radius]")
+      assert [_ | _] =
+               Floki.find(html, "[data-role=nearby_radius] input[type=radio][name=radius]")
+
       assert [button] = Floki.find(html, "button[data-role=detect_location]")
       assert Floki.attribute(button, "aria-label") == ["Detect location"]
 
@@ -157,7 +159,9 @@ defmodule Bonfire.Geolocate.FeedFilterNearbyRenderTest do
 
       assert [toggle] = Floki.find(html, "input[name=include_no_place][type=checkbox]")
       assert Floki.attribute(toggle, "disabled") != []
-      assert Floki.find(html, "[data-role=include_no_place_hint]") |> Floki.text() =~ "Pick a distance first"
+
+      assert Floki.find(html, "[data-role=include_no_place_hint]") |> Floki.text() =~
+               "Pick a distance first"
 
       filters = %{nearby: %{lat: 50.432, long: -3.684, km: 25, include_no_place: true}}
       html = row(user_with(@coords), filters: filters)
