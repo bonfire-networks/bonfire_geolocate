@@ -220,7 +220,8 @@ export function defineMapElements(mapHookOf) {
 					console.warn("[LeafletMap] Invalid fit-bounds JSON", this.getAttribute("fit-bounds"), e);
 				}
 				if (fitBounds) {
-					this.map = L.map(this.mapElement).fitBounds(fitBounds);
+					// `maxZoom` because the bounds of a single place have no size, and with no layer yet to limit the zoom, fitting them gives an infinite one, which draws nothing
+					this.map = L.map(this.mapElement).fitBounds(fitBounds, { maxZoom: 15 });
 				} else {
 					console.log("[LeafletMap] No geometry found, falling back to current location");
 					// the view found by locating, or the world one, is not the user moving the map
