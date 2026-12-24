@@ -96,6 +96,51 @@ defmodule Bonfire.Geolocate.MapLiveTest do
     assert [[50.4, -3.7] | _] = Jason.decode!(points)
   end
 
+  describe "a place named with markup" do
+    @hostile_name ~s(<img src=x onerror="window.__xss=1">Fish & Chips)
+
+    # Leaflet inserts the attribute's value as HTML, so it is read as HTML here too
+    defp popup(conn) do
+      {:ok, _view, html} = live(conn, "/map")
+
+      assert [popup] =
+               html |> Floki.parse_document!() |> Floki.attribute("leaflet-marker", "popup")
+
+      Floki.parse_fragment!(popup)
+    end
+
+    test "has the plain text of its name in its popup", %{conn: conn} do
+      Bonfire.Geolocate.Simulate.fake_geolocation!(nil, nil, %{
+        name: @hostile_name,
+        lat: 50.5,
+        long: -3.5
+      })
+
+      popup = popup(conn)
+
+      assert Floki.text(popup) == "Fish & Chips"
+      assert Floki.find(popup, "img") == []
+    end
+
+    test "has no markup in its popup when it was stored before names were made plain text", %{
+      conn: conn
+    } do
+      Bonfire.Geolocate.Simulate.fake_geolocation!(nil, nil, %{
+        name: "Before",
+        lat: 50.5,
+        long: -3.5
+      })
+      # not through the place's own changeset, which takes the markup out
+      |> Ecto.Changeset.change(name: @hostile_name)
+      |> Bonfire.Common.Repo.update!()
+
+      popup = popup(conn)
+
+      assert Floki.text(popup) =~ "Fish & Chips"
+      assert Floki.find(popup, "img") == []
+    end
+  end
+
   test "a guest is asked to sign in to see the map, and gets no map", %{} do
     Bonfire.Geolocate.Simulate.fake_geolocation!(nil, nil, %{
       name: "Hidden Moor",

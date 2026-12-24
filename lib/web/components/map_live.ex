@@ -6,6 +6,8 @@ defmodule Bonfire.Geolocate.MapLive do
 
   prop place, :any, default: nil
   prop places, :list, default: []
+
+  @doc "The markers to show, each with `lat`, `long` and a `name` for its popup: text, or `{:safe, html}` for a popup with markup (eg. a link), which the caller must have escaped or sanitised."
   prop markers, :list, default: []
   prop points, :list, default: []
   prop lines, :list, default: []
@@ -429,6 +431,9 @@ defmodule Bonfire.Geolocate.MapLive do
   def response(socket, _) do
     {:ok, socket}
   end
+
+  @doc "A marker's name as the HTML of its popup, as Leaflet inserts a popup's text as HTML: text is escaped (a name can hold `<` or `&`, and one stored before names were made plain text can hold markup), `{:safe, html}` is kept as it is."
+  def popup_html(name), do: name |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
 
   def map_icon(false) do
     """

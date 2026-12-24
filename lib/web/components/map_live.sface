@@ -43,7 +43,7 @@
                 lat={marker.lat}
                 lng={marker.long}
                 selected={e(marker, :is_disabled, false)}
-                popup={e(marker, :name, "")}
+                popup={popup_html(Map.get(marker, :name))}
                 marker-class={Map.get(marker, :class)}
                 marker-icon={Map.get(marker, :icon)}
               >

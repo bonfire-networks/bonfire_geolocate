@@ -6,6 +6,7 @@ defmodule Bonfire.Geolocate.Geolocation do
 
   import Bonfire.Common.Repo.Utils, only: [change_public: 1, change_disabled: 1]
 
+  alias Bonfire.Common.Text
   alias Ecto.Changeset
   alias Needle.Pointer
   @user Application.compile_env!(:bonfire, :user_schema)
@@ -58,8 +59,7 @@ defmodule Bonfire.Geolocate.Geolocation do
         opts \\ []
       ) do
     %__MODULE__{}
-    |> Changeset.cast(attrs, @cast)
-    |> Changeset.validate_required(@required)
+    |> cast_plain_text(attrs)
     |> Changeset.change(
       creator_id: Bonfire.Common.Enums.id(creator),
       context_id: Bonfire.Common.Enums.id(opts[:context]),
@@ -71,10 +71,25 @@ defmodule Bonfire.Geolocate.Geolocation do
 
   def update_changeset(%__MODULE__{} = geolocation, attrs) do
     geolocation
-    |> Changeset.cast(attrs, @cast)
+    |> cast_plain_text(attrs)
     |> validate_coordinates()
     |> common_changeset()
   end
+
+  # the name and address are plain text, whoever they come from (a user, an import or another instance): any markup is taken out before the name is required, so one that is only markup counts as missing
+  defp cast_plain_text(geolocation, attrs) do
+    geolocation
+    |> Changeset.cast(attrs, @cast)
+    |> Changeset.update_change(:name, &plain_text/1)
+    |> Changeset.update_change(:mappable_address, &plain_text/1)
+    |> Changeset.validate_required(@required)
+  end
+
+  # parsed first, as `Text.text_only/1` on a string leaves entities such as `&amp;` in it
+  defp plain_text(text) when is_binary(text),
+    do: text |> Text.as_lazy_html() |> Text.text_only() |> String.trim()
+
+  defp plain_text(nil), do: nil
 
   defp common_changeset(changeset) do
     changeset
