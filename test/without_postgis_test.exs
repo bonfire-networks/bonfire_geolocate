@@ -10,7 +10,9 @@ defmodule Bonfire.Geolocate.WithoutPostGISTest do
   import Bonfire.Common.Config, only: [repo: 0]
   import Bonfire.Common.Extend, only: [extension_enabled?: 1, module_enabled?: 1]
   import Bonfire.UI.Common.Testing.Helpers, only: [conn: 1, wait_async: 1]
-  import PhoenixTest, only: [visit: 2, click_button: 3, assert_has: 2, assert_has: 3, refute_has: 2]
+
+  import PhoenixTest,
+    only: [visit: 2, click_button: 3, assert_has: 2, assert_has: 3, refute_has: 2]
 
   alias Bonfire.Common.Repo.MissingTables
   alias Bonfire.Me.Users
