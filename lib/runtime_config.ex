@@ -57,6 +57,16 @@ defmodule Bonfire.Geolocate.RuntimeConfig do
       config :bonfire_geolocate, modularity: :disabled
     end
 
+    # without the table of places (eg. when Postgres has no PostGIS) nothing here works, so the whole extension is turned off
+    config :bonfire_common, Bonfire.Common.Repo.MissingTables,
+      required_schemas: [bonfire_geolocate: [Bonfire.Geolocate.Geolocation]]
+
+    if config_env() == :test and System.get_env("TEST_WITHOUT_POSTGIS") == "yes" do
+      # `just test-without-postgis` leaves these tables missing on purpose, so they're reported without failing the run
+      config :bonfire_common, Bonfire.Common.Repo.MissingTables,
+        expected_missing: [Bonfire.Geolocate.Geolocation, Bonfire.Geolocate.PrimaryGeolocation]
+    end
+
     # the maps backend (`MAPS_BACKEND`, see `maps_backend/2`): the Mapbox key reaches the browser (in `js_config`) only when Mapbox is chosen
     {maps_backend, mapbox_api_key} =
       maps_backend(
